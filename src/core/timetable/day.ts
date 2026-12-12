@@ -92,6 +92,7 @@ export function currentDayDate(days: Day[], now: ZonedNow | null): string | null
 export function isEventOver(days: Day[], now: ZonedNow | null): boolean {
   const today = currentDayDate(days, now);
   if (today === null || days.length === 0) return false;
-  const lastDate = days.map((day) => day.date).toSorted().at(-1) ?? "";
+  const dates = days.map((day) => day.date).toSorted();
+  const lastDate = dates.at(-1) ?? "";
   return today > lastDate;
 }

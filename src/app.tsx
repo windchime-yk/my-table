@@ -34,8 +34,9 @@ export function createApp(
     // 終わったかは、開くたびにイベントのタイムゾーンでの今日から判定する
     const current = now();
     const events = data.index.map((summary) => {
+      if (!Object.hasOwn(data.events, summary.id)) return { ...summary, ended: false };
       const doc = data.events[summary.id];
-      const ended = doc ? isEventOver(doc.days, nowInZone(doc.event.timezone, current)) : false;
+      const ended = isEventOver(doc.days, nowInZone(doc.event.timezone, current));
       return { ...summary, ended };
     });
     return c.html(page(<Top events={events} devClientScript={devClientScript} />));
