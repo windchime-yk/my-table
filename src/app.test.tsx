@@ -37,6 +37,18 @@ describe("TOP ページ", () => {
     expect(body).not.toContain("secret-meetup-2026");
   });
 
+  it("終わったイベントにだけ「終了」の印を付ける", async () => {
+    // 日本時間の 2026-12-06 12:00。example-fes-2026（12/5〜12/6）は開催中、older-conf-2026（4/18）は終了
+    const timedApp = createApp(loadEvents(fixturesDir).data, { now: () => new Date("2026-12-06T03:00:00Z") });
+    const body = await (await timedApp.request("/")).text();
+    const card = (id: string) => {
+      const start = body.indexOf(`href="/e/${id}"`);
+      return body.slice(start, body.indexOf("</a>", start));
+    };
+    expect(card("example-fes-2026")).not.toContain("終了");
+    expect(card("older-conf-2026")).toContain("終了");
+  });
+
   it("公開イベントがなければその旨を出す", async () => {
     const body = await (await emptyApp.request("/")).text();
     expect(body).toContain("公開中のイベントはまだありません。");
