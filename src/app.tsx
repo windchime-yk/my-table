@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { etag } from "hono/etag";
 import { html } from "hono/html";
 import { secureHeaders } from "hono/secure-headers";
+import { trimTrailingSlash } from "hono/trailing-slash";
 import type { Child } from "hono/jsx";
 import schema from "../schema/v1/event.schema.json" with { type: "json" };
 import { EventPage } from "./pages/Event.tsx";
@@ -59,6 +60,9 @@ export function createApp(
           },
     }),
   );
+  // 「/e/<id>/」のように末尾にスラッシュを付けた URL は、404 にせずスラッシュなしの URL へ 301 で転送する
+  // （共有されたリンクや手入力で付いてしまうことがあるため）
+  app.use(trimTrailingSlash());
   // HTML の中身から ETag を作り、ブラウザが同じ ETag で確かめに来たら本文なしの 304 を返す。
   // 電波の弱い会場でも、変わっていないページは取り直さずに済む
   app.use(etag());

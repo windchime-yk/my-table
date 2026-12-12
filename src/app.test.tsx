@@ -196,6 +196,25 @@ describe("セキュリティ関連のヘッダー", () => {
   });
 });
 
+describe("末尾のスラッシュ", () => {
+  it("末尾にスラッシュを付けたイベントページは、スラッシュなしの URL へ 301 で転送する", async () => {
+    const res = await app.request("/e/example-fes-2026/");
+    expect(res.status).toBe(301);
+    expect(new URL(res.headers.get("location") ?? "", "http://localhost").pathname).toBe("/e/example-fes-2026");
+  });
+
+  it("クエリは転送先に引き継ぐ", async () => {
+    const res = await app.request("/e/example-fes-2026/?from=share");
+    expect(res.status).toBe(301);
+    expect(new URL(res.headers.get("location") ?? "", "http://localhost").search).toBe("?from=share");
+  });
+
+  it("TOP はそのまま返す", async () => {
+    const res = await app.request("/");
+    expect(res.status).toBe(200);
+  });
+});
+
 describe("サーバーのエラー", () => {
   it("思わぬエラーが起きたら 500 のページを返し、エラーをログに残す", async () => {
     const errorApp = createApp(loadEvents(fixturesDir).data);
