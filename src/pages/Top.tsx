@@ -45,6 +45,16 @@ const eventDates = css`
   font-size: 0.9rem;
 `;
 
+/** 終わったイベントの印。開催前・開催中のイベントと見分けられるようにする */
+const endedBadge = css`
+  justify-self: start;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.75rem;
+`;
+
 const steps = css`
   display: grid;
   gap: 8px;
@@ -86,7 +96,12 @@ const notes = css`
   font-size: 0.9rem;
 `;
 
-export const Top: FC<{ events: EventSummary[]; devClientScript?: string }> = ({ events, devClientScript }) => (
+/** TOP の一覧に出すイベント。終わったかどうかを足したもの */
+export interface TopEvent extends EventSummary {
+  ended: boolean;
+}
+
+export const Top: FC<{ events: TopEvent[]; devClientScript?: string }> = ({ events, devClientScript }) => (
   <Layout devClientScript={devClientScript}>
     <main class={cx(wrap, main)}>
       <h1 class={title}>マイテーブル</h1>
@@ -103,6 +118,7 @@ export const Top: FC<{ events: EventSummary[]; devClientScript?: string }> = ({ 
                 <a class={eventCard} href={`/e/${e.id}`}>
                   <span class={eventName}>{e.name}</span>
                   <span class={eventDates}>{formatDateRange(e.dates)}</span>
+                  {e.ended ? <span class={endedBadge}>終了</span> : null}
                 </a>
               </li>
             ))}
