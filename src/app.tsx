@@ -1,9 +1,11 @@
 import { Hono } from "hono";
+import { etag } from "hono/etag";
 import { html } from "hono/html";
 import type { Child } from "hono/jsx";
 import schema from "../schema/v1/event.schema.json" with { type: "json" };
 import { EventPage } from "./pages/Event.tsx";
 import { NotFound } from "./pages/NotFound.tsx";
+import { ServerError } from "./pages/ServerError.tsx";
 import { Top } from "./pages/Top.tsx";
 import { isEventOver, nowInZone } from "./core/timetable/day.ts";
 import type { EventsData } from "./shared/event.ts";
@@ -29,6 +31,18 @@ export function createApp(
   { clientScript = CLIENT_SCRIPT, devClientScript, now = () => new Date() }: AppOptions = {},
 ) {
   const app = new Hono();
+
+  // HTML の中身から ETag を作り、ブラウザが同じ ETag で確かめに来たら本文なしの 304 を返す。
+  // 電波の弱い会場でも、変わっていないページは取り直さずに済む
+  app.use(etag());
+  // HTML は保存してよいが、使うたびにサーバーへ確かめさせる（no-cache）。
+  // max-age を付けると、当日の押しや時刻変更を反映しても、その間は古いページが出てしまう
+  app.use(async (c, next) => {
+    await next();
+    if (c.res.headers.get("Content-Type")?.startsWith("text/html")) {
+      c.header("Cache-Control", "no-cache");
+    }
+  });
 
   app.get("/", (c) => {
     // 終わったかは、開くたびにイベントのタイムゾーンでの今日から判定する
@@ -60,6 +74,13 @@ export function createApp(
   });
 
   app.notFound((c) => c.html(page(<NotFound devClientScript={devClientScript} />), 404));
+
+  // 描画中などに思わぬエラーが起きても、素の「Internal Server Error」ではなく 500 のページを返す。
+  // 原因を追えるよう、エラーは Workers のログに残す
+  app.onError((err, c) => {
+    console.error(err);
+    return c.html(page(<ServerError devClientScript={devClientScript} />), 500);
+  });
 
   return app;
 }
