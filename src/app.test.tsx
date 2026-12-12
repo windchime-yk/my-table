@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { loadEvents } from "../scripts/lib/load-events.ts";
 import { CLIENT_SCRIPT, createApp } from "./app.tsx";
 import { fixturesDir } from "../scripts/lib/fixtures.ts";
@@ -124,5 +124,23 @@ describe("存在しないページ", () => {
     const res = await app.request("/no-such-page");
     expect(res.status).toBe(404);
     expect(await res.text()).toContain("ページが見つかりません");
+  });
+});
+
+describe("サーバーのエラー", () => {
+  it("思わぬエラーが起きたら 500 のページを返し、エラーをログに残す", async () => {
+    const errorApp = createApp(loadEvents(fixturesDir).data);
+    errorApp.get("/boom", () => {
+      throw new Error("boom");
+    });
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await errorApp.request("/boom");
+    expect(res.status).toBe(500);
+    expect(res.headers.get("content-type")).toContain("text/html");
+    const body = await res.text();
+    expect(body.startsWith("<!doctype html>")).toBe(true);
+    expect(body).toContain("エラーが起きました");
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
   });
 });
