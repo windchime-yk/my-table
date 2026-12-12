@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { html } from "hono/html";
+import { trimTrailingSlash } from "hono/trailing-slash";
 import type { Child } from "hono/jsx";
 import schema from "../schema/v1/event.schema.json" with { type: "json" };
 import { EventPage } from "./pages/Event.tsx";
@@ -23,6 +24,10 @@ export interface AppOptions {
 /** 同梱するイベントデータを受け取ってアプリを作る。テストでは別のデータを渡せる */
 export function createApp(data: EventsData, { clientScript = CLIENT_SCRIPT, devClientScript }: AppOptions = {}) {
   const app = new Hono();
+
+  // 「/e/<id>/」のように末尾にスラッシュを付けた URL は、404 にせずスラッシュなしの URL へ 301 で転送する
+  // （共有されたリンクや手入力で付いてしまうことがあるため）
+  app.use(trimTrailingSlash());
 
   app.get("/", (c) => c.html(page(<Top events={data.index} devClientScript={devClientScript} />)));
 
