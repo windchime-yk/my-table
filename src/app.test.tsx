@@ -120,12 +120,42 @@ describe("開発サーバー用の Vite のクライアント", () => {
   });
 });
 
+describe("HTML のキャッシュ", () => {
+  const pages = ["/", "/e/example-fes-2026"];
+
+  it.each(pages)("%s: 使うたびに確かめさせる指定と ETag を付ける", async (path) => {
+    const res = await app.request(path);
+    expect(res.headers.get("cache-control")).toBe("no-cache");
+    expect(res.headers.get("etag")).toBeTruthy();
+  });
+
+  it.each(pages)("%s: 同じ ETag で確かめに来たら 304 を返す", async (path) => {
+    const first = await app.request(path);
+    const res = await app.request(path, { headers: { "If-None-Match": first.headers.get("etag") ?? "" } });
+    expect(res.status).toBe(304);
+    expect(res.headers.get("cache-control")).toBe("no-cache");
+  });
+
+  it("中身が変われば ETag も変わる", async () => {
+    const before = await app.request("/");
+    const after = await emptyApp.request("/");
+    expect(after.headers.get("etag")).not.toBe(before.headers.get("etag"));
+  });
+
+  it("404 ページにも、使うたびに確かめさせる指定を付ける", async () => {
+    const res = await app.request("/no-such-page");
+    expect(res.status).toBe(404);
+    expect(res.headers.get("cache-control")).toBe("no-cache");
+  });
+});
+
 describe("JSON Schema の配信", () => {
   it("イベントデータのスキーマを返す", async () => {
     const res = await app.request("/schema/v1/event.schema.json");
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("application/json");
     expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    expect(res.headers.get("cache-control")).toBe("public, max-age=3600");
     const schema: unknown = await res.json();
     expect(schema).toMatchObject({ $id: "https://mt.whyk.dev/schema/v1/event.schema.json" });
   });
