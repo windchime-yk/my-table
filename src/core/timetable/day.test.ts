@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Day } from "../../shared/event.ts";
-import { currentDayDate, nowInZone, nowMinutesForDay, pickDayIndex } from "./day.ts";
+import { currentDayDate, isEventOver, nowInZone, nowMinutesForDay, pickDayIndex } from "./day.ts";
 
 const days = [{ date: "2026-10-31" }, { date: "2026-11-01" }, { date: "2026-11-02" }];
 
@@ -108,5 +108,26 @@ describe("currentDayDate", () => {
 
   it("時刻が分からないときは null", () => {
     expect(currentDayDate(allNight, null)).toBeNull();
+  });
+});
+
+describe("isEventOver", () => {
+  it.each([
+    ["開催前", { date: "2026-10-30", minutes: 720 }, false],
+    ["初日", { date: "2026-10-31", minutes: 720 }, false],
+    ["最終日", { date: "2026-11-01", minutes: 1380 }, false],
+    ["最終日の翌日", { date: "2026-11-02", minutes: 600 }, true],
+  ])("%s: %o → %s", (_label, now, expected) => {
+    expect(isEventOver(allNight, now)).toBe(expected);
+  });
+
+  it("最終日の日をまたぐ枠が終わっていない未明は、まだ終わっていない", () => {
+    const lastNight = allNight.slice(0, 1);
+    expect(isEventOver(lastNight, { date: "2026-11-01", minutes: 10 })).toBe(false);
+    expect(isEventOver(lastNight, { date: "2026-11-01", minutes: 30 })).toBe(true);
+  });
+
+  it("時刻が分からないときは false", () => {
+    expect(isEventOver(allNight, null)).toBe(false);
   });
 });
