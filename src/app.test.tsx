@@ -135,6 +135,8 @@ describe("セキュリティ関連のヘッダー", () => {
     const csp = res.headers.get("content-security-policy") ?? "";
     expect(csp).toContain("default-src 'self'");
     expect(csp).toContain("frame-ancestors 'none'");
+    // 本番のゾーンで有効にしている Cloudflare Web Analytics の計測用スクリプトを止めない
+    expect(csp).toContain("script-src 'self' https://static.cloudflareinsights.com");
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     expect(res.headers.get("referrer-policy")).toBe("no-referrer");
   });

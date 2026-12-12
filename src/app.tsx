@@ -26,7 +26,10 @@ export function createApp(data: EventsData, { clientScript = CLIENT_SCRIPT, devC
   const app = new Hono();
 
   // 念のための守りとして、セキュリティ関連のヘッダーを付ける（埋め込みデータのエスケープなど、XSS への対策は別にしてある）。
-  // CSP: スクリプトは自分のオリジンだけ。hono/css が style 要素を書き出すので、style はインラインを許す。
+  // CSP: スクリプトは自分のオリジンと、本番のゾーンの自動設定で差し込まれる Cloudflare Web Analytics の計測用スクリプトだけ
+  // （差し込まれる URL は beacon.min.js/v… と後ろに続きがあり、ファイルの URL では一致しないのでホストで許す。
+  // 計測データの送り先は自分のドメインの /cdn-cgi/rum なので、default-src の 'self' で足りる）。
+  // hono/css が style 要素を書き出すので、style はインラインを許す。
   // マイテーブルの画像は blob: の URL で表示する。開発サーバーでは Vite のクライアントが動くよう CSP を付けない。
   // JSON Schema は外のエディタやツールから読まれるので、Cross-Origin-Resource-Policy で同一オリジンに絞らない
   app.use(
@@ -36,6 +39,7 @@ export function createApp(data: EventsData, { clientScript = CLIENT_SCRIPT, devC
         ? undefined
         : {
             defaultSrc: ["'self'"],
+            scriptSrc: ["'self'", "https://static.cloudflareinsights.com"],
             imgSrc: ["'self'", "blob:", "data:"],
             styleSrc: ["'self'", "'unsafe-inline'"],
             objectSrc: ["'none'"],
