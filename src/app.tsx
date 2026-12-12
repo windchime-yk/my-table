@@ -6,6 +6,7 @@ import type { Child } from "hono/jsx";
 import schema from "../schema/v1/event.schema.json" with { type: "json" };
 import { EventPage } from "./pages/Event.tsx";
 import { NotFound } from "./pages/NotFound.tsx";
+import { ServerError } from "./pages/ServerError.tsx";
 import { Top } from "./pages/Top.tsx";
 import type { EventsData } from "./shared/event.ts";
 
@@ -61,6 +62,13 @@ export function createApp(data: EventsData, { clientScript = CLIENT_SCRIPT, devC
   });
 
   app.notFound((c) => c.html(page(<NotFound devClientScript={devClientScript} />), 404));
+
+  // 描画中などに思わぬエラーが起きても、素の「Internal Server Error」ではなく 500 のページを返す。
+  // 原因を追えるよう、エラーは Workers のログに残す
+  app.onError((err, c) => {
+    console.error(err);
+    return c.html(page(<ServerError devClientScript={devClientScript} />), 500);
+  });
 
   return app;
 }
