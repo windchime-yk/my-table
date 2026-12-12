@@ -84,3 +84,14 @@ export function currentDayDate(days: Day[], now: ZonedNow | null): string | null
   const running = days.find((day) => now.date !== day.date && nowMinutesForDay(day, now) !== null);
   return running ? running.date : now.date;
 }
+
+/**
+ * イベントが終わったか。「今日」（日をまたぐ枠が続く未明は前の日）が最終日より後なら終わったとみなす。
+ * 時刻が分からないときは終わったと言い切れないので false
+ */
+export function isEventOver(days: Day[], now: ZonedNow | null): boolean {
+  const today = currentDayDate(days, now);
+  if (today === null || days.length === 0) return false;
+  const lastDate = days.map((day) => day.date).toSorted().at(-1) ?? "";
+  return today > lastDate;
+}
