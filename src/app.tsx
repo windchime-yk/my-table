@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { html } from "hono/html";
+import { secureHeaders } from "hono/secure-headers";
 import type { Child } from "hono/jsx";
 import schema from "../schema/v1/event.schema.json" with { type: "json" };
 import { EventPage } from "./pages/Event.tsx";
@@ -23,6 +24,27 @@ export interface AppOptions {
 /** 同梱するイベントデータを受け取ってアプリを作る。テストでは別のデータを渡せる */
 export function createApp(data: EventsData, { clientScript = CLIENT_SCRIPT, devClientScript }: AppOptions = {}) {
   const app = new Hono();
+
+  // 念のための守りとして、セキュリティ関連のヘッダーを付ける（埋め込みデータのエスケープなど、XSS への対策は別にしてある）。
+  // CSP: スクリプトは自分のオリジンだけ。hono/css が style 要素を書き出すので、style はインラインを許す。
+  // マイテーブルの画像は blob: の URL で表示する。開発サーバーでは Vite のクライアントが動くよう CSP を付けない。
+  // JSON Schema は外のエディタやツールから読まれるので、Cross-Origin-Resource-Policy で同一オリジンに絞らない
+  app.use(
+    secureHeaders({
+      crossOriginResourcePolicy: false,
+      contentSecurityPolicy: devClientScript
+        ? undefined
+        : {
+            defaultSrc: ["'self'"],
+            imgSrc: ["'self'", "blob:", "data:"],
+            styleSrc: ["'self'", "'unsafe-inline'"],
+            objectSrc: ["'none'"],
+            baseUri: ["'none'"],
+            frameAncestors: ["'none'"],
+            formAction: ["'self'"],
+          },
+    }),
+  );
 
   app.get("/", (c) => c.html(page(<Top events={data.index} devClientScript={devClientScript} />)));
 

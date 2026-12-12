@@ -126,3 +126,28 @@ describe("存在しないページ", () => {
     expect(await res.text()).toContain("ページが見つかりません");
   });
 });
+
+describe("セキュリティ関連のヘッダー", () => {
+  const pages = ["/", "/e/example-fes-2026", "/no-such-page"];
+
+  it.each(pages)("%s: CSP などを付ける", async (path) => {
+    const res = await app.request(path);
+    const csp = res.headers.get("content-security-policy") ?? "";
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+  });
+
+  it("JSON Schema は、ほかのオリジンから読めるよう Cross-Origin-Resource-Policy を付けない", async () => {
+    const res = await app.request("/schema/v1/event.schema.json");
+    expect(res.headers.get("cross-origin-resource-policy")).toBeNull();
+    expect(res.headers.get("access-control-allow-origin")).toBe("*");
+  });
+
+  it("開発サーバーでは、Vite のクライアントが動くよう CSP を付けない", async () => {
+    const devApp = createApp(loadEvents(fixturesDir).data, { devClientScript: "/@vite/client" });
+    const res = await devApp.request("/");
+    expect(res.headers.get("content-security-policy")).toBeNull();
+  });
+});
