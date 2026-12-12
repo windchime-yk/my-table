@@ -8,6 +8,7 @@ import { EventPage } from "./pages/Event.tsx";
 import { NotFound } from "./pages/NotFound.tsx";
 import { ServerError } from "./pages/ServerError.tsx";
 import { Top } from "./pages/Top.tsx";
+import { isEventOver, nowInZone } from "./core/timetable/day.ts";
 import type { EventsData } from "./shared/event.ts";
 
 /** ページを doctype 付きの HTML 文書にする（付けないとブラウザが互換モードで表示する） */
@@ -21,10 +22,15 @@ export interface AppOptions {
   clientScript?: string;
   /** すべてのページに入れる、開発サーバー用のスクリプト（Vite のクライアント）の URL。本番では指定しない */
   devClientScript?: string;
+  /** いまの時刻。イベントが終わったかの判定に使う。テストでは決まった時刻を渡せる */
+  now?: () => Date;
 }
 
 /** 同梱するイベントデータを受け取ってアプリを作る。テストでは別のデータを渡せる */
-export function createApp(data: EventsData, { clientScript = CLIENT_SCRIPT, devClientScript }: AppOptions = {}) {
+export function createApp(
+  data: EventsData,
+  { clientScript = CLIENT_SCRIPT, devClientScript, now = () => new Date() }: AppOptions = {},
+) {
   const app = new Hono();
 
   // 念のための守りとして、セキュリティ関連のヘッダーを付ける（埋め込みデータのエスケープなど、XSS への対策は別にしてある）。
@@ -65,7 +71,17 @@ export function createApp(data: EventsData, { clientScript = CLIENT_SCRIPT, devC
     }
   });
 
-  app.get("/", (c) => c.html(page(<Top events={data.index} devClientScript={devClientScript} />)));
+  app.get("/", (c) => {
+    // 終わったかは、開くたびにイベントのタイムゾーンでの今日から判定する
+    const current = now();
+    const events = data.index.map((summary) => {
+      if (!Object.hasOwn(data.events, summary.id)) return { ...summary, ended: false };
+      const doc = data.events[summary.id];
+      const ended = isEventOver(doc.days, nowInZone(doc.event.timezone, current));
+      return { ...summary, ended };
+    });
+    return c.html(page(<Top events={events} devClientScript={devClientScript} />));
+  });
 
   // 同梱しているのは公開イベントだけなので、非公開イベントも存在しない ID と同じ 404 になる
   app.get("/e/:id", (c) => {
