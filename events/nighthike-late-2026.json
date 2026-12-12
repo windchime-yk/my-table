@@ -1,0 +1,352 @@
+{
+  "$schema": "https://mt.whyk.dev/schema/v1/event.schema.json",
+  "schema_version": "1",
+  "id": "nighthike-late-2026",
+  "visibility": "public",
+  "event": {
+    "name": "NIGHT HIKE Late 2026",
+    "venue": "SHIBUYA WOMB",
+    "timezone": "Asia/Tokyo",
+    "official_url": "https://nighthike.net/news/74lKRA3u",
+    "sources": ["公式タイムテーブル画像（12/12）"],
+    "notice": "タイムテーブルは予告なく変更になる場合がございます。あらかじめご了承ください。"
+  },
+  "tag_definitions": {},
+  "days": [
+    {
+      "date": "2026-12-12",
+      "label": null,
+      "end_time": null,
+      "day_events": [
+        {
+          "start": "12:00",
+          "end": "13:00",
+          "title": "OPEN",
+          "kind": "doors",
+          "stages": ["2f", "4f"]
+        },
+        {
+          "start": "14:00",
+          "end": "15:00",
+          "title": "OPEN",
+          "kind": "doors",
+          "stages": ["1f"]
+        }
+      ],
+      "stages": [
+        {
+          "id": "2f",
+          "name": "2F",
+          "color": null,
+          "closed": [],
+          "slots": [
+            {
+              "id": "d1-2f-1300",
+              "start": "13:00",
+              "end": "13:45",
+              "end_source": "explicit",
+              "title": "ど〜ぱみん",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-2f-1345",
+              "start": "13:45",
+              "end": "14:35",
+              "end_source": "explicit",
+              "title": "キツネリ",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-2f-1435",
+              "start": "14:35",
+              "end": "14:55",
+              "end_source": "explicit",
+              "title": "levi,TAHITI,BENXNI,ROAR Solo Performances (from STARKIDS)",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-2f-1455",
+              "start": "14:55",
+              "end": "15:40",
+              "end_source": "explicit",
+              "title": "和田たけあき",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-2f-1540",
+              "start": "15:40",
+              "end": "16:30",
+              "end_source": "explicit",
+              "title": "142clawz",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-2f-1630",
+              "start": "16:30",
+              "end": "17:00",
+              "end_source": "explicit",
+              "title": "¿?(shimon)",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-2f-1700",
+              "start": "17:00",
+              "end": "17:45",
+              "end_source": "explicit",
+              "title": "なみぐる&駄菓子O型",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-2f-1745",
+              "start": "17:45",
+              "end": "18:15",
+              "end_source": "explicit",
+              "title": "SARUKANI",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-2f-1815",
+              "start": "18:15",
+              "end": "18:45",
+              "end_source": "explicit",
+              "title": "imai",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-2f-1845",
+              "start": "18:45",
+              "end": "19:30",
+              "end_source": "explicit",
+              "title": "平田義久",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-2f-1930",
+              "start": "19:30",
+              "end": "20:05",
+              "end_source": "explicit",
+              "title": "80KIDZ",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-2f-2005",
+              "start": "20:05",
+              "end": "20:10",
+              "end_source": "inferred",
+              "title": "VANTAN 覚醒前夜 グランプリ",
+              "speakers": [],
+              "kind_label": null,
+              "category": "ceremony",
+              "tags": [],
+              "note": "公式画像に時刻の記載がなく、80KIDZ と TeddyLoid の間の時間で入れた"
+            },
+            {
+              "id": "d1-2f-2010",
+              "start": "20:10",
+              "end": "21:00",
+              "end_source": "explicit",
+              "title": "TeddyLoid",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            }
+          ]
+        },
+        {
+          "id": "4f",
+          "name": "4F",
+          "color": null,
+          "closed": [],
+          "slots": [
+            {
+              "id": "d1-4f-1300",
+              "start": "13:00",
+              "end": "13:50",
+              "end_source": "explicit",
+              "title": "Swashi2",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-4f-1350",
+              "start": "13:50",
+              "end": "14:40",
+              "end_source": "explicit",
+              "title": "appy × 歌川シキ",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-4f-1440",
+              "start": "14:40",
+              "end": "15:30",
+              "end_source": "explicit",
+              "title": "IQYU",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-4f-1530",
+              "start": "15:30",
+              "end": "16:20",
+              "end_source": "explicit",
+              "title": "DJ Heero Yuy",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-4f-1620",
+              "start": "16:20",
+              "end": "17:10",
+              "end_source": "explicit",
+              "title": "あたたかい水族館",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-4f-1710",
+              "start": "17:10",
+              "end": "18:00",
+              "end_source": "explicit",
+              "title": "icesawder",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-4f-1800",
+              "start": "18:00",
+              "end": "18:50",
+              "end_source": "explicit",
+              "title": "BOMAYE",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-4f-1850",
+              "start": "18:50",
+              "end": "19:40",
+              "end_source": "explicit",
+              "title": "前澤",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            },
+            {
+              "id": "d1-4f-1940",
+              "start": "19:40",
+              "end": "20:30",
+              "end_source": "explicit",
+              "title": "奏",
+              "speakers": [],
+              "kind_label": null,
+              "category": "performance",
+              "tags": []
+            }
+          ]
+        },
+        {
+          "id": "1f",
+          "name": "1F",
+          "color": null,
+          "closed": [],
+          "slots": [
+            {
+              "id": "d1-1f-1500",
+              "start": "15:00",
+              "end": "15:30",
+              "end_source": "explicit",
+              "title": "VANTAN Road of 覚醒前夜",
+              "speakers": [],
+              "kind_label": null,
+              "category": "other",
+              "tags": []
+            },
+            {
+              "id": "d1-1f-1600",
+              "start": "16:00",
+              "end": "17:10",
+              "end_source": "explicit",
+              "title": "Live Drawing + Taking Powered by VISIONS",
+              "speakers": ["仲谷鳰", "ユウマ", "虎硬"],
+              "kind_label": null,
+              "category": "talk",
+              "tags": []
+            },
+            {
+              "id": "d1-1f-1750",
+              "start": "17:50",
+              "end": "18:50",
+              "end_source": "explicit",
+              "title": "Making Sense of Music Powered by Ableton「最高のMVの作りかた」",
+              "speakers": ["阿修"],
+              "kind_label": null,
+              "category": "talk",
+              "tags": [],
+              "note": "進行: Koyas"
+            },
+            {
+              "id": "d1-1f-1900",
+              "start": "19:00",
+              "end": "20:00",
+              "end_source": "explicit",
+              "title": "MV Making Talking",
+              "speakers": ["阿修", "はるまきごはん", "メルティさん"],
+              "kind_label": null,
+              "category": "talk",
+              "tags": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
