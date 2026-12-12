@@ -138,7 +138,7 @@ describe("セキュリティ関連のヘッダー", () => {
     // 本番のゾーンで有効にしている Cloudflare Web Analytics の計測用スクリプトを止めない
     expect(csp).toContain("script-src 'self' https://static.cloudflareinsights.com");
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
-    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(res.headers.get("referrer-policy")).toBe("strict-origin-when-cross-origin");
   });
 
   it("JSON Schema は、ほかのオリジンから読めるよう Cross-Origin-Resource-Policy を付けない", async () => {

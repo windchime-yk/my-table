@@ -31,10 +31,12 @@ export function createApp(data: EventsData, { clientScript = CLIENT_SCRIPT, devC
   // 計測データの送り先は自分のドメインの /cdn-cgi/rum なので、default-src の 'self' で足りる）。
   // hono/css が style 要素を書き出すので、style はインラインを許す。
   // マイテーブルの画像は blob: の URL で表示する。開発サーバーでは Vite のクライアントが動くよう CSP を付けない。
-  // JSON Schema は外のエディタやツールから読まれるので、Cross-Origin-Resource-Policy で同一オリジンに絞らない
+  // JSON Schema は外のエディタやツールから読まれるので、Cross-Origin-Resource-Policy で同一オリジンに絞らない。
+  // Referrer-Policy は、Cloudflare Web Analytics の計測データの送信に Referer が要るので、no-referrer にせずブラウザの標準にそろえる
   app.use(
     secureHeaders({
       crossOriginResourcePolicy: false,
+      referrerPolicy: "strict-origin-when-cross-origin",
       contentSecurityPolicy: devClientScript
         ? undefined
         : {
