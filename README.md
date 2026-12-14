@@ -13,24 +13,46 @@ https://mt.whyk.dev
 
 このリポジトリと https://mt.whyk.dev は、マイテーブルの**リファレンス実装**。個人のプロジェクトなので、イベントデータの追加や更新の依頼には対応しづらい。PR を出してもらえれば、できる範囲で対応する。コードや文書の PR も受けるが、大きな変更は先に Issue で相談してほしい。
 
-ほかのイベントで使いたいときは、このリポジトリをテンプレートにして、自分なりのマイテーブルのサイトを作ってほしい。
+ほかのイベントで使いたいときは、Deploy to Cloudflare のボタンか「Use this template」で、自分なりのマイテーブルのサイトを作ってほしい。
 
 | やりたいこと                                   | 方法                                                                                    |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------- |
 | このリポジトリに PR を出す（データの追加など） | フォーク（[AI エージェントに PR を出してもらう](#ai-エージェントに-pr-を出してもらう)） |
-| 自分のマイテーブルのサイトを作る               | 「Use this template」（[自分のサイトを作る](#自分のサイトを作る)）                      |
+| 自分のサイトを作る（かんたん）                 | Deploy to Cloudflare のボタン（[自分のサイトを作る](#自分のサイトを作る)）              |
+| 自分のサイトを作る（自分で設定する）           | 「Use this template」（[テンプレートから作る](#テンプレートから作る)）                  |
 
 ### 自分のサイトを作る
 
-1. GitHub の「Use this template」で、自分のリポジトリを作る。このリポジトリとはつながらないので、あとの更新は自動では入らない
-2. 次のところを自分のものに置き換える
-   - `events/`: 入っているイベントを消し、自分のイベントを置く（[イベントを追加・更新する](#イベントを追加更新する)）
-   - `wrangler.jsonc` の `name`: Worker の名前
-   - `src/components/Layout.tsx`・`src/pages/Top.tsx`: サイト名・トップの見出し・リポジトリの URL・フッターの名前（`src/app.test.tsx` でも確かめている）
-   - `README.md`: このリポジトリ（本家）の紹介や案内を、自分のサイトの説明にする
-   - `AGENTS.md` の「本家の決まり」: 自分のリポジトリの決まりに書き換えるか、消す。AI エージェントは、テンプレートから作ったリポジトリではこの節を当てはめず、本家に PR を出さないよう書いてあるが、書き換えておくと迷わない
-   - `LICENSE`: MIT ライセンスの条件として、元の著作権表示は消さずに残す（自分の名前を足すのはよい）
-3. Cloudflare Workers にデプロイする。このリポジトリでは Cloudflare Workers Builds を使っている
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/windchime-yk/my-table)
+
+1. 上のボタンを押し、Cloudflare と GitHub（または GitLab）にログインする
+2. 画面で、リポジトリ名と Worker 名を決める。Worker 名は、同じ Cloudflare アカウントにある Worker と重ねない（重ねると、その Worker を上書きするおそれがある）
+3. デプロイを始める。自分の GitHub にリポジトリが作られ、Cloudflare Workers Builds でビルドとデプロイが行われる。以後、そのリポジトリの main に push すると、自動で反映される
+4. 「[デプロイしたら最初にすること](#デプロイしたら最初にすること)」を行う
+
+作られるリポジトリはフォークではなく、このリポジトリ（本家）とはつながらない。あとの本家の更新は、自動では入らない。
+
+「You must reinstall the Cloudflare GitHub App to use templates」と出たときは、GitHub の [Authorized GitHub Apps](https://github.com/settings/apps/authorizations) で「Cloudflare Workers and Pages」を Revoke してから、もう一度ボタンを押して認可し直す。
+
+#### テンプレートから作る
+
+ボタンを使わず、自分で設定したいときの方法。
+
+1. GitHub の「Use this template」で、自分のリポジトリを作る
+2. `wrangler.jsonc` の `name` を、自分の Worker の名前にする（`package.json` の `name` も合わせてよい）
+3. Cloudflare のダッシュボードの「Workers & Pages」→「Create application」から、作ったリポジトリを選んで繋ぐ（Cloudflare Workers Builds）。ダッシュボードの Worker 名は、`wrangler.jsonc` の `name` と同じにする
+4. 「[デプロイしたら最初にすること](#デプロイしたら最初にすること)」を行う
+
+#### デプロイしたら最初にすること
+
+ボタンでも「Use this template」でも、そのままだと本家の内容が公開される。次のところを自分のものに置き換える。
+
+- `src/site.ts`: サイト名・説明・フッターのコピーライト・リポジトリの URL
+- `events/`: 入っているイベントを消し、自分のイベントを置く（[イベントを追加・更新する](#イベントを追加更新する)）
+- `README.md`: このリポジトリ（本家）の紹介や案内、Deploy to Cloudflare のボタンを、自分のサイトの説明にする（ボタンは本家を指している）
+- `AGENTS.md` の「本家の決まり」: 自分のリポジトリの決まりに書き換えるか、消す。AI エージェントは、テンプレートから作ったリポジトリではこの節を当てはめず、本家に PR を出さないよう書いてあるが、書き換えておくと迷わない
+- `LICENSE`: MIT ライセンスの条件として、元の著作権表示は消さずに残す（自分の名前を足すのはよい）
+- CI: ボタンで作ったリポジトリには、`.github/`（CI の設定）が入らないことがある。PR ごとにチェックしたいなら、本家の [`.github/workflows/ci.yml`](.github/workflows/ci.yml) をコピーする
 
 スキーマを変えないなら、`$schema` の URL はそのまま使える。変えるときは、`schema/v1/event.ts` の `SCHEMA_URL` を自分の URL にして、`pnpm schema` で JSON Schema を作り直す。
 
