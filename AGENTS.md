@@ -44,7 +44,7 @@ AI エージェント（Claude Code など）がこのリポジトリで作業�
 - 持ち主の作業は GitHub Issue 単位で行う。1 Issue につき1ブランチ・1 PR。PR の説明に `Closes #<番号>` を書く
 - 持ち主以外の人の PR は、イベントデータの追加・更新や小さな修正なら Issue なしでよい。大きな変更は、先に Issue で相談する
 - 本家に書き込み権限がないときは、フォークにブランチを push して、フォークから本家の main に PR を出す
-- 持ち主のコミットの作成者は `WhyK <16016681+windchime-yk@users.noreply.github.com>`。持ち主以外の作業で、この名前やアドレスを使わない
+- 持ち主のコミットの作成者は `WhyK <16016681+windchime-yk@users.noreply.github.com>`。クラウドのセッションなど、持ち主の Git の設定がない環境でも、持ち主の名義と noreply アドレスにするため。持ち主以外の作業で、この名前やアドレスを使わない
 - 本家の main はルールセットで守られている。PR のブランチは main の最新を取り込んでいないとマージできず、CI のジョブ `check` が通っている必要がある。古くなったら main を取り込み、`pnpm fmt` → `pnpm lint` → `pnpm test` → `pnpm build` を通し直す
 
 ## コマンド
