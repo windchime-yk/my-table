@@ -27,7 +27,9 @@ https://mt.whyk.dev
    - `events/`: 入っているイベントを消し、自分のイベントを置く（[イベントを追加・更新する](#イベントを追加更新する)）
    - `wrangler.jsonc` の `name`: Worker の名前
    - `src/components/Layout.tsx`・`src/pages/Top.tsx`: サイト名・トップの見出し・リポジトリの URL・フッターの名前（`src/app.test.tsx` でも確かめている）
-   - `README.md`・`AGENTS.md`: サイトの URL、コミットの作成者、リファレンス実装であることや PR の出し先（残すと、自分のサイト用の PR をエージェントがこのリポジトリに出すおそれがある）
+   - `README.md`: このリポジトリ（本家）の紹介や案内を、自分のサイトの説明にする
+   - `AGENTS.md` の「本家の決まり」: 自分のリポジトリの決まりに書き換えるか、消す。AI エージェントは、テンプレートから作ったリポジトリではこの節を当てはめず、本家に PR を出さないよう書いてあるが、書き換えておくと迷わない
+   - `LICENSE`: MIT ライセンスの条件として、元の著作権表示は消さずに残す（自分の名前を足すのはよい）
 3. Cloudflare Workers にデプロイする。このリポジトリでは Cloudflare Workers Builds を使っている
 
 スキーマを変えないなら、`$schema` の URL はそのまま使える。変えるときは、`schema/v1/event.ts` の `SCHEMA_URL` を自分の URL にして、`pnpm schema` で JSON Schema を作り直す。
@@ -56,19 +58,20 @@ Skill の本体は `.agents/skills/` にあり、Codex などはここから読�
 
 ### AI エージェントに PR を出してもらう
 
-1. このリポジトリをフォークし、手元に clone して `pnpm install` を実行する
+1. このリポジトリをフォークし、手元に clone する。Node と pnpm を入れて（[手元で動かす](#手元で動かす)）、`pnpm install` を実行する
 2. フォークしたフォルダで、Claude Code や Codex を開く
 3. 公式のタイムテーブル（画像・URL・テキスト）を渡して、次のように頼む
 
    ```text
    add-event の手順で、◯◯フェス 2027 を追加して。
-   会場は◯◯、公式サイトは https://…、出どころは公式サイト。公開してよい。
+   会場は◯◯、公式サイトは https://…、出どころは公式サイト。公開してほしい。
    できたら、windchime-yk/my-table に PR を出して
    ```
 
 4. AI の質問に答え、PR を出す前に、データが公式と合っているかを自分で確かめる
+5. PR が main より古くなったら、PR の画面の「Update branch」で main を取り込む（取り込まないとマージできない）
 
-時刻変更などは `update-event` の手順で頼む。GitHub CLI（`gh`）でログインしていないときは、PR だけ手で作る。
+時刻変更などは `update-event` の手順で頼む。GitHub CLI（`gh`）でログインしていないときは、PR だけ手で作る。公開するか（`visibility`）は、PR を見て持ち主が決める。PR の決まり（タイトルなど）は、[AGENTS.md](AGENTS.md) の「作業の進め方」と「本家の決まり」にある。
 
 ## スクリプト
 
