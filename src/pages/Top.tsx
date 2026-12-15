@@ -3,6 +3,7 @@ import type { FC } from "hono/jsx";
 import { Layout } from "../components/Layout.tsx";
 import { formatDateRange } from "../shared/date.ts";
 import type { EventSummary } from "../shared/event.ts";
+import { SITE } from "../site.ts";
 import { empty, lead, main, title, wrap } from "../styles.ts";
 
 const section = css`
@@ -104,7 +105,7 @@ export interface TopEvent extends EventSummary {
 export const Top: FC<{ events: TopEvent[]; devClientScript?: string }> = ({ events, devClientScript }) => (
   <Layout devClientScript={devClientScript}>
     <main class={cx(wrap, main)}>
-      <h1 class={title}>マイテーブル</h1>
+      <h1 class={title}>{SITE.name}</h1>
       <p class={lead}>
         フェスやカンファレンスのタイムテーブルから、見たい枠を選んで自分だけのタイムテーブルを作るツールです。
       </p>

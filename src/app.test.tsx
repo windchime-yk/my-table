@@ -3,6 +3,7 @@ import { loadEvents } from "../scripts/lib/load-events.ts";
 import { CLIENT_SCRIPT, createApp } from "./app.tsx";
 import { fixturesDir } from "../scripts/lib/fixtures.ts";
 import { parsePayload } from "./client/payload.ts";
+import { SITE } from "./site.ts";
 
 const app = createApp(loadEvents(fixturesDir).data);
 const emptyApp = createApp({ index: [], events: {} });
@@ -22,9 +23,13 @@ describe("TOP ページ", () => {
     expect(body).toContain('<meta name="robots" content="noindex"/>');
   });
 
-  it("フッターにコピーライトがある", async () => {
+  it("サイトの設定（src/site.ts）の名前・説明・コピーライト・リポジトリを出す", async () => {
     const body = await (await app.request("/")).text();
-    expect(body).toContain("© 2026 WhyK");
+    expect(body).toContain(`<title>${SITE.name}</title>`);
+    expect(body).toContain(`>${SITE.name}</h1>`);
+    expect(body).toContain(`<meta name="description" content="${SITE.description}"/>`);
+    expect(body).toContain(`© ${SITE.copyright.year} ${SITE.copyright.holder}`);
+    expect(body).toContain(`<a href="${SITE.repositoryUrl}">GitHub</a>`);
   });
 
   it("公開イベントを新しい順に並べ、非公開イベントは出さない", async () => {
@@ -61,7 +66,7 @@ describe("イベントページ", () => {
     expect(res.status).toBe(200);
     const body = await res.text();
     expect(body.startsWith("<!doctype html>")).toBe(true);
-    expect(body).toContain("<title>Example Fes 2026 | マイテーブル</title>");
+    expect(body).toContain(`<title>Example Fes 2026 | ${SITE.name}</title>`);
     expect(body).toContain("Example Hall");
     expect(body).toContain('<meta name="robots" content="noindex"/>');
   });

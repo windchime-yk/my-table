@@ -1,5 +1,6 @@
 import { Style, css, cx } from "hono/css";
 import type { FC, PropsWithChildren } from "hono/jsx";
+import { SITE } from "../site.ts";
 import { globalClass, wrap } from "../styles.ts";
 
 const footer = css`
@@ -16,9 +17,6 @@ const footerInner = css`
   gap: 8px;
 `;
 
-const SITE_NAME = "マイテーブル";
-const REPOSITORY_URL = "https://github.com/windchime-yk/my-table";
-
 export interface LayoutProps {
   title?: string;
   /** 開発サーバー用のスクリプトの URL。本番では指定しない */
@@ -30,13 +28,10 @@ export const Layout: FC<PropsWithChildren<LayoutProps>> = ({ title, devClientScr
     <head>
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-      <meta
-        name="description"
-        content="フェスやカンファレンスのタイムテーブルから、自分だけのマイテーブルを作る非公式ツール"
-      />
+      <meta name="description" content={SITE.description} />
       {/* 非公式ツールのため、検索エンジンには載せない */}
       <meta name="robots" content="noindex" />
-      <title>{title ? `${title} | ${SITE_NAME}` : SITE_NAME}</title>
+      <title>{title ? `${title} | ${SITE.name}` : SITE.name}</title>
       <Style />
       {devClientScript ? <script type="module" src={devClientScript} /> : null}
     </head>
@@ -44,8 +39,10 @@ export const Layout: FC<PropsWithChildren<LayoutProps>> = ({ title, devClientScr
       {children}
       <footer class={footer}>
         <div class={cx(wrap, footerInner)}>
-          <span>© 2026 WhyK</span>
-          <a href={REPOSITORY_URL}>GitHub</a>
+          <span>
+            © {SITE.copyright.year} {SITE.copyright.holder}
+          </span>
+          <a href={SITE.repositoryUrl}>GitHub</a>
         </div>
       </footer>
     </body>
