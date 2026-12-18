@@ -5,7 +5,7 @@
 https://mt.whyk.dev
 
 - ログインなし。選んだ枠はブラウザにだけ保存し、サーバーには送らない
-- Cloudflare Workers 上の Hono で動かし、Vite と Cloudflare の Vite プラグインでビルドする
+- Cloudflare Workers 上の Hono で動かし、Vite と Cloudflare の Vite プラグインでビルドする。デプロイは Cloudflare CLI（`cf`）
 
 設計とデータの流れ、イベントデータの形式（スキーマ）は [docs/SPEC.md](docs/SPEC.md) を参照。
 
@@ -39,8 +39,8 @@ https://mt.whyk.dev
 ボタンを使わず、自分で設定したいときの方法。
 
 1. GitHub の「Use this template」で、自分のリポジトリを作る
-2. `wrangler.jsonc` の `name` を、自分の Worker の名前にする（`package.json` の `name` も合わせてよい）
-3. Cloudflare のダッシュボードの「Workers & Pages」→「Create application」から、作ったリポジトリを選んで繋ぐ（Cloudflare Workers Builds）。ダッシュボードの Worker 名は、`wrangler.jsonc` の `name` と同じにする
+2. `cloudflare.config.ts` の `worker.name` を、自分の Worker の名前にする（`package.json` の `name` も合わせてよい）
+3. Cloudflare のダッシュボードの「Workers & Pages」→「Create application」から、作ったリポジトリを選んで繋ぐ（Cloudflare Workers Builds）。ダッシュボードの Worker 名は、`cloudflare.config.ts` の `worker.name` と同じにする。ビルドの設定は、ビルドコマンドを `npx cf build`、デプロイコマンドを `npx cf deploy --prebuilt`、main 以外のブランチのデプロイコマンドを `npx cf previews deploy` にする
 4. 「[デプロイしたら最初にすること](#デプロイしたら最初にすること)」を行う
 
 #### デプロイしたら最初にすること
