@@ -9,5 +9,5 @@
     "correctness": "error",
     "suspicious": "warn"
   },
-  "ignorePatterns": ["dist", ".wrangler"]
+  "ignorePatterns": [".cloudflare"]
 }

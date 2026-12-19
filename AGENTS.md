@@ -90,7 +90,7 @@ docs/SPEC.md                  設計・データの流れ・スキーマ・デ�
 
 ## 技術の決定
 
-- **実行環境**: Cloudflare Workers 上の Hono。ビルドは Vite ＋ `@cloudflare/vite-plugin`。HonoX・Void は使わない
+- **実行環境**: Cloudflare Workers 上の Hono。ビルドは Vite ＋ `@cloudflare/vite-plugin`（v2）。Worker の設定は `cloudflare.config.ts`、デプロイは Cloudflare CLI（`cf`）。Wrangler は使わない。HonoX・Void は使わない
 - **画面**: サーバーは hono/jsx、ブラウザ側の操作は hono/jsx/dom。React などは入れない。ブラウザ側のファイルは先頭に `/** @jsxImportSource hono/jsx/dom */` を書き、スタイルは `hono/jsx/dom/css` を使う
 - **ブラウザ側のビルド**: Vite の `client` 環境で `src/client/main.tsx` をビルドし、Worker の静的アセット（`/static/client.js`）として配信する。Worker が先にビルドされるのでファイル名は固定。開発サーバーでは `/src/client/main.tsx` を直接読み込む
 - **スタイル**: hono/css。スタイルは使う部品・ページと同じファイルに置き（コロケーション）、画面全体で使うものだけを `src/styles.ts`（サーバー側）・`src/client/styles.ts`（ブラウザ側）に置く。特定の UI の仲間うちで使うものは、その近くに置く（枠のカードは `src/client/components/card-styles.ts`）。クラスの組み合わせは必ず `cx()` を使う（テンプレート文字列でつなぐとサーバー側で `document is not defined` になる）
@@ -101,7 +101,7 @@ docs/SPEC.md                  設計・データの流れ・スキーマ・デ�
 - **テスト**: Vitest。テストは実装の隣に `*.test.ts(x)` で置く。同じ確認を複数の値で繰り返すときは、for 文ではなく `it.each` を使う。Hono のページは `app.request()` で確かめる
 - **スキーマ**: Zod 4 の `schema/v1/event.ts` が唯一の定義元。型は `z.output` で作り、手で型を書かない。JSON Schema は `pnpm schema` で生成してコミットする（一致はテストで確かめる）。zod は、ビルド時のデータのチェックと、ブラウザ側で外から来たデータ（ページに埋め込んだ初期データ・localStorage・書き出しファイル）を読むときに使う。手書きの型ガードは書かない。ブラウザ側も通常の `zod` を使い、`zod/mini` は使わない（JS は gzip で約 18 kB 小さくなるが、書き方が2通りになるのを避けた）。Worker には入れない（`src/app.tsx` から読み込むファイルでは zod を import しない。型だけの `import type` はよい）
 - **データの同梱**: Vite プラグインが `events/*.json` をチェックし、公開分だけを仮想モジュール `virtual:my-table/events` として Worker に入れる。生成ファイルは置かない
-- **デプロイ**: Cloudflare Workers Builds だけ。main は本番、それ以外のブランチはプレビュー（`wrangler preview`）。GitHub Actions はチェックだけでデプロイしない。デプロイの経路を2本にしない（以前、2経路が互いに上書きして古いデータが本番に出た）
+- **デプロイ**: Cloudflare Workers Builds だけ。main は本番（`npx cf build` → `npx cf deploy --prebuilt`）、それ以外のブランチはプレビュー（`npx cf previews deploy`）。コマンドは Workers Builds のダッシュボードで設定する。GitHub Actions はチェックだけでデプロイしない。デプロイの経路を2本にしない（以前、2経路が互いに上書きして古いデータが本番に出た）
 
 ## 設計の方針
 
@@ -133,8 +133,10 @@ docs/SPEC.md                  設計・データの流れ・スキーマ・デ�
 
 ## ハマりどころ
 
-- `wrangler.jsonc` の `compatibility_date` は、入っている wrangler（workerd）が対応する日付までしか上げられない。未来の日付にすると `pnpm dev` が `ERR_FUTURE_COMPATIBILITY_DATE` で落ちる。wrangler と `@cloudflare/vite-plugin` が別の版の workerd を使うことがあり、そのときは古いほうに合わせる（`pnpm dev` は vite-plugin 側を使う）
-- `wrangler.jsonc` の `"previews": {}` は消さない。ないと main 以外のブランチのビルド（`wrangler preview`）が失敗する
+- `cloudflare.config.ts` の `compatibilityDate` は、入っている `@cloudflare/vite-plugin`（workerd）が対応する日付までしか上げられない。未来の日付にすると `pnpm dev` が `ERR_FUTURE_COMPATIBILITY_DATE` で落ちる
+- `wrangler.jsonc` などの Wrangler の設定ファイルを置かない。Vite プラグイン v2 は読まず、あると Deploy to Cloudflare のボタンが cf のプロジェクトと見なさない（Wrangler のコマンドでビルドしようとして失敗する）
+- Vite プラグイン v2 では、Worker の Vite の環境名が `ssr` になる。ビルドの出力は `.cloudflare/output/`、生成される型は `.cloudflare/types/`（どちらもコミットしない）
+- cf は既定で匿名の利用情報を送る。止めるときは環境変数 `CF_SEND_TELEMETRY=false`
 - Node 26 には Corepack が入っていない。CI は `pnpm/setup` で pnpm と Node を入れている
 - 依存を足したら `pnpm install` でロックファイルも更新してコミットする（CI は `--frozen-lockfile`）
 - スキーマ（`schema/v1/event.ts`）を変えたら `pnpm schema` を実行して JSON Schema もコミットする。`event.schema.json` は Oxfmt の対象外
