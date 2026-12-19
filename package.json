@@ -20,7 +20,7 @@
     "zod": "^4.6.0"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.70.0",
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@types/node": "^26.0.0",
     "oxfmt": "^0.75.0",
     "oxlint": "^1.90.0",
