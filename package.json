@@ -16,7 +16,7 @@
     "schema": "node scripts/generate-schema.ts"
   },
   "dependencies": {
-    "hono": "^4.10.0",
+    "hono": "^5.0.0",
     "zod": "^4.6.0"
   },
   "devDependencies": {
