@@ -1,5 +1,5 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 120,
-  "ignorePatterns": ["dist", ".wrangler", "pnpm-lock.yaml", "schema/v1/event.schema.json"]
+  "ignorePatterns": [".cloudflare", "pnpm-lock.yaml", "schema/v1/event.schema.json"]
 }
